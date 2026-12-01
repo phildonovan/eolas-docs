@@ -235,10 +235,11 @@ provenance in the body, not just headers:
 `envelope=1` only works with `format=json` (the default). Arrow, Parquet, and CSV
 keep using headers + dataset metadata (`GET /v1/datasets/{name}`).
 
-### Snowflake Enterprise share
+### Loading into your own warehouse
 
-Raw Iceberg tables do not repeat licence text in every row. Query
-`eolas.EOLAS_META.ATTRIBUTIONS` instead — see [Snowflake share](snowflake.md#licence-and-attribution).
+If you load bulk files into Snowflake or Postgres, keep the `NOTICE.txt` sidecar
+with the data. The citation wording is the same as the API headers above.
+See [Licence and attribution](snowflake.md#licence-and-attribution).
 
 ### Freshness and status
 
@@ -352,7 +353,7 @@ You can also browse interactively at [eolas.nz/datasets](https://eolas.nz/datase
 ---
 
 !!! tip "Rate limits"
-    New accounts start on a **14-day Pro trial**: up to **1,000 requests** and **50,000 rows per request**. A request is a successful call to `/v1/datasets/<name>/data`; metadata and previews do not count. [Pro](https://eolas.nz/pricing) (NZD $49 / month) is unlimited requests and unlimited rows, and adds bulk downloads. Team is NZD $39 per seat per month (2-seat minimum) and includes everything in Pro. Enterprise adds the Snowflake share, an SLA, and custom datasets.
+    New accounts start on a **14-day Pro trial**: up to **1,000 requests** and **50,000 rows per request**. A request is a successful call to `/v1/datasets/<name>/data`; metadata and previews do not count. [Pro](https://eolas.nz/pricing) (NZD $49 / month) is unlimited requests and unlimited rows, and adds bulk downloads. Team is NZD $39 per seat per month (2-seat minimum) and includes everything in Pro. Enterprise adds easy integration with Snowflake and Postgres, a written SLA, and custom datasets, from $500 a month incl. GST.
 
     The trial has no bulk downloads and no `/changes` feed. It ends automatically; afterwards dataset metadata stays available, and data calls stop until you subscribe.
 

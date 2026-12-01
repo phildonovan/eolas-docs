@@ -100,7 +100,7 @@ See the [Python reference](python/reference.md) and [R reference](r/reference.md
 |---|---|
 | A few hundred or thousand recent rows | `/v1/datasets/{name}/data` (filterable, JSON/CSV/Arrow/Parquet) |
 | **The full dataset as one file** | **`/v1/bulk/{ns}/{table}`** (this page) |
-| The data joined live into your warehouse | Snowflake share (Enterprise) — see [Snowflake share](snowflake.md) |
+| The data loaded into your own Snowflake or Postgres | Bulk files, then an illustrative `COPY INTO` or `COPY`. See [Load into Snowflake](snowflake.md) and [For enterprise](https://eolas.nz/for-enterprise) |
 
 The live `/data` endpoint is capped on the Pro trial (50,000 rows/request). Pro, Team, and Enterprise are uncapped. For multi-million-row geospatial datasets like LINZ parcels, the bulk endpoint is the right tool — it lazy-generates the snapshot file once and serves it from CDN thereafter. The Pro trial does not include bulk downloads.
 
@@ -126,7 +126,7 @@ On the [dataset browse page](https://eolas.nz/datasets), look for the green **"B
 | **Pro trial** | No bulk downloads. Use the live API (up to 50,000 rows per request, up to 1,000 requests). |
 | **Pro** | Fresh bulk snapshots: the **current** snapshot as Parquet, CSV, or GeoParquet. |
 | **Team** | Same as Pro. |
-| **Enterprise** | Same as Pro, plus the Snowflake zero-copy share for direct warehouse access. |
+| **Enterprise** | Same as Pro, plus help to load the files into a Snowflake or Postgres database you already run, and keep that copy refreshed. |
 
 If a Pro trial key requests bulk, the response is **402** with a link to /pricing. If a Pro user requests `?freshness=monthly` they get the monthly snapshot (sometimes useful for reproducibility).
 

@@ -1,177 +1,89 @@
-# Snowflake share
+# Load bulk files into Snowflake
 
-**Enterprise plan.** eolas publishes the entire warehouse to your Snowflake account as a
-[Snowflake secure data share](https://docs.snowflake.com/en/user-guide/data-sharing-intro) —
-zero-copy, no ETL on your side. You mount one database and query ~1,500 always-fresh NZ + OECD
-datasets as native Iceberg tables, with eolas refreshing the underlying data on each source's
-cadence. Your compute, our data.
+Easy integration with Snowflake: download the official datasets the licence allows, as Parquet, CSV.gz or GeoParquet, then load them into a Snowflake database you already run. The `COPY INTO` lines on this page are illustrative load steps, not an eolas endpoint.
 
-This page is the end-to-end lifecycle: prerequisites → request → mount → query → refresh →
-offboarding.
+Pro, Team and Enterprise can download those bulk files. Enterprise includes help to set this up and keep it refreshed. Typical entry is $500 a month incl. GST. See [For enterprise](https://eolas.nz/for-enterprise) on the main site, or the [bulk downloads](bulk-downloads.md) guide for the API.
+
+The same files can be loaded into Postgres. For CSV.gz, a standard `COPY` is enough. That worked example is on [For enterprise](https://eolas.nz/for-enterprise) as well.
 
 ---
 
-## 1. Prerequisites
+## 1. Download a bulk file
 
-| Requirement | Detail |
-|---|---|
-| **eolas plan** | Enterprise. [Talk to us](mailto:support@eolas.nz?subject=Snowflake%20share) to enable it. |
-| **Cloud + region** | Your Snowflake account must be on **AWS `ap-southeast-2` (Sydney)** — the share is region- and cloud-local. |
-| **Role** | An `ACCOUNTADMIN` (or a role with `IMPORT SHARE` + `CREATE DATABASE`) to mount the share. |
+The endpoint is `GET https://api.eolas.nz/v1/bulk/{namespace}/{table}`. This example uses `treasury/treasury_fiscal_spending`, which is CC BY 4.0. Do not use an OECD table as a bulk example: those stay on the query API.
 
-!!! note "Not on AWS Sydney?"
-    Snowflake secure shares only work directly when provider and consumer are in the **same
-    cloud + region**. If your account is on Azure, GCP, or another AWS region, we provision a
-    **replicated reader path** instead (a small surcharge covers the cross-region replication).
-    Tell us your account's cloud + region when you get in touch and we'll confirm the approach.
+=== "Python"
 
----
+    ```python
+    from eolas_data import Client
 
-## 2. Request the share
+    client = Client("your_key")
+    client.download_bulk(
+        "treasury_fiscal_spending",
+        path="treasury_fiscal_spending.parquet",
+    )
+    ```
 
-Email **support@eolas.nz** with:
+=== "curl"
 
-1. Your **Snowflake account identifier** — run this in your account and paste the result:
-   ```sql
-   SELECT CURRENT_ORGANIZATION_NAME() || '.' || CURRENT_ACCOUNT_NAME() AS account_locator,
-          CURRENT_REGION() AS region;
-   ```
-2. Your **organisation name** (for the access record).
+    ```bash
+    curl -H "X-API-Key: $EOLAS_API_KEY" -L \
+      -o treasury_fiscal_spending.parquet \
+      "https://api.eolas.nz/v1/bulk/treasury/treasury_fiscal_spending?freshness=current&format=parquet"
+    ```
 
-We add your account to the share and confirm — typically **within one business day**. There is
-nothing to install and no data egress on your side.
+You can also request `format=csv_gz` or `format=geoparquet` where the dataset supports it. Bulk downloads need a Pro, Team or Enterprise key. Trial and Free keys get `402`. If the licence does not allow redistribution, the response is `403`. See [Bulk downloads](bulk-downloads.md) and [AGENTS.md](AGENTS.md) for the plan and licence rules.
 
 ---
 
-## 3. Mount the share
+## 2. Load the file into Snowflake
 
-Once we've confirmed your account is added, mount it (one-time):
+Put the Parquet file in a Snowflake stage you already use, then load it into a table you own. These statements are illustrative:
 
 ```sql
-CREATE DATABASE eolas FROM SHARE MRWTYQY-WZ79363.vs_warehouse_share;
+-- Illustrative: after that Parquet file is in a Snowflake stage
+COPY INTO eolas.treasury_fiscal_spending
+  FROM @eolas_stage/treasury_fiscal_spending.parquet
+  FILE_FORMAT = (TYPE = PARQUET)
+  MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE;
 ```
 
-`eolas` is just the local database name — call it whatever suits your conventions. That's the
-whole setup; the data is queryable immediately.
+Name the database, schema, table and stage to suit your warehouse. We'll help you set this up and keep it refreshed on Enterprise.
+
+For a gzipped CSV, you can load into Postgres instead:
+
+```sql
+-- Illustrative: load the gzipped CSV into Postgres
+COPY treasury_fiscal_spending
+  FROM PROGRAM 'gzip -dc treasury_fiscal_spending.csv.gz'
+  CSV HEADER;
+```
+
+dbt users: after the load, point a source at the database you loaded into and reference those tables in models. The site [integrations guide](https://eolas.nz/integrations#snowflake) has the same pattern.
 
 ---
 
-## 4. What's in the share (layout)
+## Licence and attribution
 
-```
-eolas  (database)
- └── <namespace>  (schema, one per data source)
-      └── <dataset>  (Iceberg table)
-```
+OECD and some other sources stay on the query API; they cannot be bulk-downloaded. RBNZ tables that can be downloaded follow RBNZ's terms, not CC BY. Keep the NOTICE file with the data.
 
-Each **schema is a source namespace** and each **table is a dataset** — the same names you see
-in the [dataset catalogue](https://eolas.nz/datasets) and the API. Discover everything from SQL:
+Bulk artifacts include a `NOTICE.txt` sidecar with the citation wording. The live API carries the same wording in response headers:
 
-```sql
--- every source namespace
-SHOW SCHEMAS IN DATABASE eolas;
-
--- every dataset in a namespace
-SHOW TABLES IN SCHEMA eolas.rbnz;
-
--- column names + types for one dataset
-DESCRIBE TABLE eolas.rbnz.rbnz_b2_wholesale_rates_daily;
-```
-
-### Licence and attribution
-
-Raw Iceberg tables do not embed licence text in every row. Use one of these paths — all
-share the **same citation wording** via `app/licensing.py` so Snowflake, API, and bulk
-cannot drift:
-
-**1. Snowflake lookup table (recommended for warehouse consumers)**
-
-Query **`eolas.EOLAS_META.ATTRIBUTIONS`** — one row per dataset with `namespace`,
-`table_name`, `source`, `licence`, `attribution_text`, `source_url`, and `refreshed_at`:
-
-```sql
-SELECT namespace, table_name, source, licence, attribution_text
-FROM eolas.EOLAS_META.ATTRIBUTIONS
-WHERE namespace = 'rbnz'
-ORDER BY table_name;
-```
-
-The table is created/upserted by `infra/refresh_snowflake.py` at the end of each pipeline
-run (Glue `eolas.*` properties → MERGE; schema `EOLAS_META` granted to the share).
-
-**2. REST API headers (same share, different access path)**
-
-`GET /v1/datasets/{name}/data` (and `/changes`, `/v1/bulk/...`) return:
-
-- `X-Eolas-Attribution` — full citation string
+- `X-Eolas-Attribution`: the ready-made credit string; use this verbatim
 - `X-Eolas-Source`, `X-Eolas-Licence`, `X-Eolas-Source-URL`, `X-Eolas-Namespace`
 
-JSON clients can optionally pass `?envelope=1` to receive
-`{"data_sources":[{...}], "data":[...]}` in the body. See [Getting started §5](quickstart.md#5-attribution-and-provenance).
-
-**3. Bulk downloads**
-
-Pre-built Parquet/CSV artifacts include a `NOTICE.txt` sidecar with identical text.
-
-Dataset-level metadata (`GET /v1/datasets/{name}`) also exposes `source`, `licence`,
-`attribution_text`, and `source_url` fields when stamped in Glue.
-
-The 35 namespaces: `rbnz`, `stats_nz`, `treasury`, `oecd`, `linz`, `statsnz_geo`, `lris`, `nzta`,
-`doc`, `mbie`, `msd`, `acc`, `police`, `edcounts`, `worksafe`, `charities`, `immigration`,
-`pharmac`, `eeca`, `geonet`, plus the regional-council namespaces (`akl_council`, `akl_transport`,
-`bay_of_plenty`, `colab_waikato`, `ecan_canterbury`, `hawkes_bay`, `manawatu_whanganui`,
-`napier_whanganui`, `northland`, `otago`, `southland`, `taranaki`, `top_of_south`, `wellington`,
-`west_coast`).
+JSON clients can pass `?envelope=1` to receive `{"data_sources":[{...}], "data":[...]}` in the body. Dataset metadata (`GET /v1/datasets/{name}`) also exposes `source`, `licence`, `attribution_text` and `source_url`. See [Getting started §5](quickstart.md#5-attribution-and-provenance).
 
 ---
 
-## 5. Query
+## Freshness
 
-Native SQL — no special syntax:
+Each bulk request can ask for the `current` snapshot (the latest allowed for your plan) or, on paid plans, a `monthly` snapshot when you need a stable file. The pipeline cadence and "data as of" for each dataset are on the [dataset pages](https://eolas.nz/datasets) and in API metadata (`refresh_cadence`, `last_refreshed_at`). The [status page](https://eolas.nz/status) shows when each pipeline last ran successfully.
 
-```sql
--- NZ Official Cash Rate, last 12 observations
-SELECT date, cash_rate_official_cash_rate_ocr
-FROM eolas.rbnz.rbnz_b2_wholesale_rates_daily
-ORDER BY date DESC
-LIMIT 12;
-```
-
-Spatial datasets carry a `geometry_wkt` column (WGS84 WKT). Parse it with Snowflake's geospatial
-functions:
-
-```sql
-SELECT name, TO_GEOGRAPHY(geometry_wkt) AS geom
-FROM eolas.linz.nz_parcels
-LIMIT 100;
-```
-
-dbt users: point a source at the `eolas` database and reference tables as
-{% raw %}`{{ source('rbnz', 'rbnz_b2_wholesale_rates_daily') }}`{% endraw %}.
+On Enterprise we will help you schedule a refresh of the copy in your warehouse. The client method is `sync_bulk` / `eolas sync`.
 
 ---
 
-## 6. Freshness
+## Talk to us
 
-The share is **live** — there is no copy step, so the moment eolas refreshes a dataset it's
-visible in your account. Each dataset refreshes on its source's cadence (daily for FX/rates,
-monthly/quarterly for most official statistics, etc.); the per-dataset cadence and
-"data as of" are on each [dataset page](https://eolas.nz/datasets) and in the API metadata
-(`refresh_cadence`, `last_refreshed_at`). New datasets we add appear in the share automatically.
-
-!!! info "Licensing"
-    Shared datasets carry their source licence and required attribution in the dataset metadata.
-    Most NZ government data is CC-BY 4.0 (attribution required). A small number of sources are
-    excluded from the share for licensing reasons — those aren't granted and won't appear.
-
----
-
-## 7. Offboarding
-
-To stop, simply `DROP DATABASE eolas;` in your account — nothing of ours remains, since the share
-is zero-copy. Tell us and we'll remove your account from the share access list.
-
----
-
-Questions, a non-Sydney account, or a custom dataset request?
-**[support@eolas.nz](mailto:support@eolas.nz?subject=Snowflake%20share)**.
+Questions, a custom dataset request, or help loading the files into Snowflake or Postgres: email [phil@eolas.nz](mailto:phil@eolas.nz), usually within one working day. Enterprise is custom, from $500 a month incl. GST. More detail is on [eolas.nz/for-enterprise](https://eolas.nz/for-enterprise).

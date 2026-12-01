@@ -186,7 +186,7 @@ df.attrs["eolas_meta"]["data_sources"]  # licence block alongside rows
 ```
 
 See [Getting started §5](../quickstart.md#5-attribution-and-provenance) for the raw HTTP
-shape and Snowflake `ATTRIBUTIONS` table.
+shape, and [Licence and attribution](../snowflake.md#licence-and-attribution) if you load bulk files into your own warehouse.
 
 ## Source
 
