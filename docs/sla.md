@@ -25,7 +25,7 @@ eolas maintains automated ETL pipelines for every live source. After each succes
 
 A **successful check** means the pipeline ran to completion and verified upstream availability, even when the change-gate skipped a heavy re-download because data was unchanged. This is stricter than "data row changed" and matches what the heartbeat records.
 
-Per-dataset `refresh_cadence` is exposed in API metadata and the Snowflake share. Enterprise contracts may add source-specific schedules or custom datasets.
+Per-dataset `refresh_cadence` is exposed in API metadata. Enterprise contracts may add source-specific schedules or custom datasets.
 
 ## Support response
 

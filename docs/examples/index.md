@@ -153,7 +153,7 @@ Spatial datasets auto-return as `GeoDataFrame` (Python) or `sf` (R) when the opt
     ggplot(wellington) + geom_sf() + theme_void()
     ```
 
-> **Heads up**: Meshblock 2023 has ~57k features. The Pro trial row cap is 50,000 — this dataset will truncate. Filter via the API (`start` / `end` only work on time series; for spatial you need a region/bbox filter — not yet in v1.0). For the **full dataset** use **Pro** or **Team** (`limit=0`, or bulk download) or the **Enterprise Snowflake share**. The Pro trial does not include bulk downloads.
+> **Heads up**: Meshblock 2023 has ~57k features. The Pro trial row cap is 50,000 — this dataset will truncate. Filter via the API (`start` / `end` only work on time series; for spatial you need a region/bbox filter — not yet in v1.0). For the **full dataset** use **Pro**, **Team** or **Enterprise** (`limit=0`, or bulk download). The Pro trial does not include bulk downloads.
 
 ---
 
@@ -321,7 +321,7 @@ while cur < end:
 full = pd.concat(chunks, ignore_index=True)
 ```
 
-For very large queries, the Snowflake share (Enterprise tier) is a better fit — zero-copy, no API in the loop.
+For a very large table, download the bulk file (Pro, Team or Enterprise) and load it into a database you already run. See [Load into Snowflake](../snowflake.md).
 
 ---
 

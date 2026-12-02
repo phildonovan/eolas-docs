@@ -105,7 +105,7 @@ Options:
 
 1. **Narrow the query**: add `start` / `end` to filter by date, or filter by region / category in your own code.
 2. **Upgrade to Pro** (NZD $49 / mo) or **Team** (NZD $39 / seat / mo) — the row cap is removed.
-3. **Use the Snowflake share** (Enterprise) — zero-copy access to the full warehouse, no API in the loop.
+3. **Load a bulk file** into a Snowflake or Postgres database you already run (Pro, Team or Enterprise). Enterprise includes help to set that up. See [Load into Snowflake](snowflake.md).
 
 ```python
 # Check whether your result was truncated

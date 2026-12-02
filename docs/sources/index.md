@@ -68,7 +68,7 @@ See the [Councils overview](councils.md) for the full coverage model — how clu
 
 ## How sources work in eolas
 
-Every source goes through the same pipeline: a per-source **Singer tap** pulls from the agency's API or published files, **target-iceberg** writes the result as an Iceberg table in S3, **AWS Glue** catalogues the schema, and **Snowflake** mirrors the table for Enterprise customers via a zero-copy share. The same data is served back through our REST API for everyone else.
+Every source goes through the same pipeline: a per-source **Singer tap** pulls from the agency's API or published files, **target-iceberg** writes the result as an Iceberg table in S3, and **AWS Glue** catalogues the schema. The same data is served through our REST API, and as bulk files you can load into a Snowflake or Postgres database you already run.
 
 The pipelines run on AWS Fargate via EventBridge schedules. Each table has metadata describing its source, license, last-refresh time, geometry type (where spatial), and replication mode (overwrite / append / SCD2). The clients surface these on every dataset call.
 

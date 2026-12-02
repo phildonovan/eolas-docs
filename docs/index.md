@@ -21,7 +21,7 @@
 
 eolas is one API for official New Zealand data, with Python and R clients. The tables you would otherwise scrape or download from Stats NZ, RBNZ, LINZ and the rest come back through the same API.
 
-Columns are typed. Dates are ISO, and column names are snake_case, on every source. Pipelines run on each agency's schedule (see the [status page](https://eolas.nz/status)). The REST API is on every plan. Bulk Parquet downloads are on Pro, Team, and Enterprise, not on the trial. The Snowflake share is Enterprise only.
+Columns are typed. Dates are ISO, and column names are snake_case, on every source. Pipelines run on each agency's schedule (see the [status page](https://eolas.nz/status)). The REST API is on every plan. Bulk Parquet, CSV.gz and GeoParquet downloads are on Pro, Team, and Enterprise, not on the trial. Organisations can load those files into a Snowflake or Postgres database they already run. Enterprise includes help to set that up and keep it refreshed.
 
 Licence and attribution travel with every pull, in the `X-Eolas-*` response headers or the JSON `?envelope=1` wrapper. See [Getting started](quickstart.md#5-attribution-and-provenance).
 
@@ -110,10 +110,10 @@ Every new account starts with a [14-day Pro trial](https://eolas.nz/pricing) —
 
 | Plan | Price | Requests | Rows per request | Includes |
 |---|---|---|---|---|
-| Pro trial | 14 days free | Up to 1,000 | Up to 50,000 | JSON, CSV, Arrow, and Parquet. No bulk downloads, no `/changes` feed, no Snowflake share. |
+| Pro trial | 14 days free | Up to 1,000 | Up to 50,000 | JSON, CSV, Arrow, and Parquet. No bulk downloads, no `/changes` feed. |
 | Pro | NZD $49 / mo | Unlimited | Unlimited | JSON and CSV, fresh bulk snapshots (Parquet, CSV, GeoParquet), email support. For one person. |
 | Team | NZD $39 / seat / mo | Unlimited | Unlimited | Everything in Pro. 2-seat minimum. Shared team workspace, one bill. |
-| Enterprise | Custom | Unlimited | Unlimited | Snowflake data share, SLA and dedicated support, custom datasets, invoiced billing. Everything in Pro. |
+| Enterprise | Custom, from $500/mo | Unlimited | Unlimited | Easy integration with Snowflake and Postgres, written SLA and a named contact, custom datasets, invoiced billing. Everything in Pro. |
 
 Prices are in NZD and include 15% GST where applicable. A request is a successful call to `/v1/datasets/<name>/data`; metadata calls and previews do not count. After the trial, dataset metadata stays available and data calls stop until you subscribe.
 

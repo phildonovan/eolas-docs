@@ -26,7 +26,7 @@ nav:
   - Getting started: quickstart.md
   - For coding agents: AGENTS.md
   - Authentication: authentication.md
-  - Snowflake share: snowflake.md
+  - Load into Snowflake: snowflake.md
   - Data sources:
     - Overview: sources/index.md
     - Stats NZ: sources/statsnz.md
@@ -118,9 +118,9 @@ plugins:
           - r/reference.md: R client reference
           - cli/index.md: Command line tool
           - bulk-downloads.md: Whole-dataset files for paid plans
-        Data and sharing:
+        Data and warehouses:
           - sources/index.md: Which agencies we cover, and the licence for each
-          - snowflake.md: Snowflake share for Enterprise customers
+          - snowflake.md: Load bulk files into Snowflake
         Optional:
           - examples/index.md: Worked examples
           - troubleshooting.md: Common errors and fixes
