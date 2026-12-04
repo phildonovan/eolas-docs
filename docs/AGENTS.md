@@ -10,7 +10,7 @@ A read-only HTTP API serving cleaned, versioned New Zealand and OECD public data
 one date format across every agency.
 
 - **Base URL:** `https://api.eolas.nz` — all data routes are under `/v1`
-- **Auth:** `X-API-Key: vs_...` header on every `/v1` request
+- **Auth:** the API key goes in the `X-API-Key: vs_...` header only. List, metadata, preview and health need no key. Data, changes, bulk and `/v1/me` do.
 - **Override the host** with the `EOLAS_BASE_URL` env var (both clients honour it)
 
 ## Fastest correct path
@@ -37,7 +37,7 @@ columns, and the large-dataset routing rules below.
 === "R"
 
     ```r
-    remotes::install_github("phildonovan/eolas-r")
+    install.packages("eolas", repos = c("https://phildonovan.r-universe.dev", "https://cloud.r-project.org"))
     ```
 
     ```r
@@ -60,12 +60,13 @@ columns, and the large-dataset routing rules below.
 
 | Route | Auth | Purpose |
 |---|---|---|
-| `GET /v1/datasets` | key | List every dataset with metadata |
-| `GET /v1/datasets/{name}` | key | One dataset: schema, columns, provenance, snapshot id |
-| `GET /v1/datasets/{name}/preview` | **none** | Up to 10 rows — cheap shape check |
+| `GET /v1/datasets` | none | List every dataset with metadata |
+| `GET /v1/datasets/{name}` | none | One dataset: schema, columns, provenance, snapshot id |
+| `GET /v1/datasets/{name}/preview` | none | Up to 10 rows, or 5 if bulk export class is none or the licence forbids commercial redistribution (currently the 5 OECD tables) |
 | `GET /v1/datasets/{name}/data` | key | The rows |
 | `GET /v1/datasets/{name}/changes` | key | Incremental changes since a watermark |
 | `GET /v1/bulk/{namespace}/{name}` | key | Whole-dataset file download |
+| `GET /v1/me` | key | Plan, limits and quota for the calling key |
 | `GET /health` | none | Liveness |
 
 ### `/data` query parameters
@@ -91,13 +92,17 @@ columns, and the large-dataset routing rules below.
    contains geometry *and* you passed no `start`/`end`. This is deliberate — use the
    bulk endpoint (`/v1/bulk/{namespace}/{name}`, or `client.download_bulk()` /
    `eolas_download_bulk()`) for whole-dataset pulls. Adding a date filter also clears
-   the guard. **Bulk download requires Pro or Enterprise** — Free keys get `402`, and
-   should page the live API with an explicit `limit` instead.
+   the guard. **Bulk download requires Pro, Team, or Enterprise.** The 14-day Pro
+   trial does not include it — a trial key gets `402`, and should page the live
+   API with an explicit `limit` instead.
 
-3. **Free tier caps at 50,000 rows per request and 10 requests per month.**
-   Pro and Enterprise are unlimited on both. A truncated response sets
-   `X-Eolas-Truncated: true` and `X-Plan-Row-Cap` — check them rather than assuming
-   you got everything.
+3. **The 14-day Pro trial caps at 50,000 rows per request and 1,000 requests.**
+   A request is one successful `/v1/datasets/{name}/data` call; metadata and
+   previews do not count. Pro, Team, and Enterprise are unlimited on both rows
+   and requests. The trial does not include bulk downloads or the `/changes`
+   feed. When it ends, data calls stop and dataset metadata stays available.
+   A truncated response sets `X-Eolas-Truncated: true` and `X-Plan-Row-Cap` —
+   check them rather than assuming you got everything.
 
 4. **Two-thirds of datasets carry a `geometry_wkt` column** (WKT, EPSG:4326, lon-lat)
    and it usually dwarfs the rest of the row. **Pass `geometry=false`** if you only
@@ -105,7 +110,7 @@ columns, and the large-dataset routing rules below.
    never read or transferred, and the response sets `X-Eolas-Geometry-Omitted: true`.
    This also clears the 413 guard for small spatial tables.
 
-5. **Dataset shape varies by upstream format.** Some series are long
+5. **Dataset shape varies by upstream format.** Some datasets are long
    (`date, period, value`), others are wide (one column per series, e.g.
    `rbnz_b1_exchange_rates_monthly` has 21). Call `info()` before assuming a shape.
 
@@ -161,7 +166,7 @@ different again: which snapshot tier you're entitled to (`monthly` or `current`)
 | Code | Meaning | Do this |
 |---|---|---|
 | `401` | Missing/invalid `X-API-Key` | Check the key; it starts with `vs_` |
-| `402` | Bulk download on a Free key | Upgrade, or page `/data` with an explicit `limit` |
+| `402` | Bulk download on a Pro trial key | Upgrade, or page `/data` with an explicit `limit` |
 | `403` | Licence forbids bulk redistribution | Query `/data` instead; no plan unlocks it |
 | `404` | No such dataset | `search()` for the right name — don't guess |
 | `413` | Unbounded pull on a large/geo dataset | Use bulk, or add `start`/`end`/`limit` |

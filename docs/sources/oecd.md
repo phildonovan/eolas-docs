@@ -40,7 +40,7 @@ What this means in practice:
 
 - **Free analysis, charts, blog posts**: fine, attribute OECD.
 - **Charging customers for OECD data**: not fine without an OECD agreement.
-- **eolas's stance**: we serve OECD data on the Free and Pro tiers as a convenience for analytical use. **Enterprise customers** are excluded from automated OECD redistribution — if you're building a paid product on top of OECD data, contact us so we can structure the licence appropriately, or query OECD's own API directly.
+- **eolas's stance**: we serve OECD data on the Pro trial, Pro, and Team as a convenience for analytical use. **Enterprise customers** are excluded from automated OECD redistribution — if you're building a paid product on top of OECD data, contact us so we can structure the licence appropriately, or query OECD's own API directly.
 
 Recommended attribution: *"Source: OECD, via eolas (eolas.nz). © OECD."*
 
@@ -75,7 +75,7 @@ The whole point of using OECD data is cross-country comparability. Here, NZ CPI 
 
 For multi-country comparisons (NZ vs Australia vs US), you currently need to query the OECD KEI dataflow directly — that's on the eolas roadmap as a separate `client.oecd_compare()` helper.
 
-### All four interest-rate / GDP / unemployment series at once
+### All four interest-rate / GDP / unemployment datasets at once
 
 === "Python"
 

@@ -45,15 +45,24 @@ For the full list, browse [eolas.nz/datasets?source=RBNZ](https://eolas.nz/datas
 
 ## Refresh schedule
 
-Daily for the rate/FX tables (B1 exchange rates, B2 wholesale rates), daily checks with monthly/quarterly source cadence for the rest (the pipeline's change detection skips unchanged source files). One exception: `rbnz_m13_inflation_expectations` is **archived** — RBNZ discontinued its source file in June 2022, so the dataset is the 1995–2022 historical series and no longer updates.
+Daily for the rate/FX tables (B1 exchange rates, B2 wholesale rates), daily checks with monthly/quarterly source cadence for the rest (the pipeline's change detection skips unchanged source files). `rbnz_m13_inflation_expectations` is quarterly from 1995 to the latest survey. RBNZ renamed the table from M13 to **H1** (Tara-ā-Whare Household Expectations Survey) in 2022, and the dataset now follows H1; the name is unchanged. The 5-year-ahead question was reworded in March 2022, so the 5-year series have a break there.
 
 ---
 
 ## License
 
-All RBNZ statistical data is published under **[CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)** per the [RBNZ Open Data policy](https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/about-us/copyright-statement.pdf). Commercial use is fine; attribution is required.
+RBNZ statistics are published under the Reserve Bank's [terms of use](https://www.rbnz.govt.nz/about-our-site/terms-of-use) (the copyright section; the same page is served at [rbnz.govt.nz/copyright](https://www.rbnz.govt.nz/copyright)). Unless otherwise indicated, material on the Bank's website is the copyright of the Reserve Bank of New Zealand. It may be reproduced on these conditions:
 
-Recommended attribution: *"Source: Reserve Bank of New Zealand, via eolas (eolas.nz). CC-BY 4.0."*
+- When the material is published or issued to others, the Reserve Bank is acknowledged as the source and copyright owner.
+- The material is reproduced accurately and is not used in a misleading way.
+
+Those conditions do not impose a non-commercial restriction on the statistics themselves. They do not cover material identified as the copyright of a third party.
+
+Recommended attribution: *"Source: Reserve Bank of New Zealand, via eolas (eolas.nz)."*
+
+The [M1 Consumers Price Index](https://www.rbnz.govt.nz/statistics/series/economic-indicators/prices), [M5 GDP](https://www.rbnz.govt.nz/statistics/series/economic-indicators/gross-domestic-product) and [M9 employment](https://www.rbnz.govt.nz/statistics/series/economic-indicators/labour-market) tables are Statistics New Zealand data that RBNZ republishes. Statistics NZ holds the copyright in those series. The M1 table also includes a house price index from PropertyIQ and factor models produced by the Reserve Bank; those parts are outside Statistics NZ's copyright.
+
+Recommended attribution for the Statistics NZ series in M1, M5 and M9: *"Source: Statistics New Zealand, republished by the Reserve Bank of New Zealand, via eolas (eolas.nz)."*
 
 ---
 
@@ -124,7 +133,7 @@ The two interest rates every analyst tracks:
 
 ## Pipeline use
 
-RBNZ datasets are full-snapshot — each RBNZ release replaces the whole table. Most RBNZ tables are small (exchange-rate series are a few hundred KB; the larger balance-sheet tables top out around 5 MB), so full re-downloads are fast.
+RBNZ datasets are full-snapshot — each RBNZ release replaces the whole table. Most RBNZ tables are small (exchange-rate datasets are a few hundred KB; the larger balance-sheet tables top out around 5 MB), so full re-downloads are fast.
 
 Use `sync_bulk` / `eolas_sync_bulk` to keep a local file fresh — it issues a lightweight HEAD check and only re-downloads when the snapshot has changed. In weeks where RBNZ hasn't published a new release, the call returns "unchanged" and transfers zero bytes.
 
@@ -175,5 +184,5 @@ See the [Bulk downloads](../bulk-downloads.md) guide for cron and Airflow recipe
 
 ## Related
 
-- [Stats NZ source guide](statsnz.md) — for the labour, GDP, BOP series Stats NZ publishes (overlaps with RBNZ's M-series)
+- [Stats NZ source guide](statsnz.md) — for the labour, GDP and BOP datasets Stats NZ publishes (overlaps with RBNZ's M-series)
 - [Examples](../examples/index.md) — worked code recipes

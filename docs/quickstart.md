@@ -15,7 +15,7 @@ Sign up at [eolas.nz](https://eolas.nz/signup). Your key will start with `vs_`.
 === "R"
 
     ```r
-    remotes::install_github("phildonovan/eolas-r")
+    install.packages("eolas", repos = c("https://phildonovan.r-universe.dev", "https://cloud.r-project.org"))
     ```
 
 === "CLI"
@@ -85,15 +85,17 @@ Sign up at [eolas.nz](https://eolas.nz/signup). Your key will start with `vs_`.
     # source: ~/.eolas/config.json
     ```
 
-## 4. Fetch your first series
+Python `Client()` and the R package read this same file. They look for an explicit key first, then `EOLAS_API_KEY`, then the OS keyring, then `~/.eolas/config.json`. Details are on the [Authentication](authentication.md) page.
+
+## 4. Fetch your first dataset
 
 Use source-specific helpers so your code is self-documenting:
 
 === "Python"
 
     ```python
-    # Stats NZ
-    df = client.statsnz("nz_cpi", start="2020-01-01")
+    # OECD. nz_cpi is the annual percent change, not an index level.
+    df = client.oecd("nz_cpi", start="2020-01-01")
 
     # OECD
     df = client.oecd("nz_gdp_growth")
@@ -117,18 +119,16 @@ Use source-specific helpers so your code is self-documenting:
     ev_ta    = client.eeca("eeca_ev_metrics_district")     # EV penetration by territorial authority
 
     print(df)
-    # Dataset: nz_cpi [Stats NZ]
-    # 20 rows
-    #          date  period   value
-    # 0  2020-01-01  2020Q1  1010.0
-    # ...
+    # Dataset: nz_cpi [OECD]
+    # columns: date, period, value
+    # value is the annual percent change
     ```
 
 === "R"
 
     ```r
-    # Stats NZ
-    df <- eolas_get_statsnz("nz_cpi", start = "2020-01-01")
+    # OECD. nz_cpi is the annual percent change, not an index level.
+    df <- eolas_get_oecd("nz_cpi", start = "2020-01-01")
 
     # OECD
     df <- eolas_get_oecd("nz_gdp_growth")
@@ -152,11 +152,9 @@ Use source-specific helpers so your code is self-documenting:
     ev_ta    <- eolas_get_eeca("eeca_ev_metrics_district")     # EV penetration by territorial authority
 
     df
-    # eolas_dataset: nz_cpi [Stats NZ]
-    # 20 rows
-    #         date period  value
-    # 1 2020-01-01 2020Q1 1010.0
-    # ...
+    # eolas_dataset: nz_cpi [OECD]
+    # columns: date, period, value
+    # value is the annual percent change
     ```
 
 === "CLI"
@@ -176,7 +174,7 @@ Use source-specific helpers so your code is self-documenting:
 
 ## 5. Attribution and provenance
 
-Most eolas datasets are free at the source (Stats NZ, RBNZ, OECD, etc.) but **CC-BY requires the credit to travel with your copy of the data**. Every API pull carries the same attribution whether you use JSON, CSV, Arrow, or Parquet.
+Most eolas datasets are free at the source (Stats NZ, OECD, etc.) but **CC-BY requires the credit to travel with your copy of the data**. Every API pull carries the same attribution whether you use JSON, CSV, Arrow, or Parquet.
 
 ### Response headers (all formats)
 
@@ -237,10 +235,11 @@ provenance in the body, not just headers:
 `envelope=1` only works with `format=json` (the default). Arrow, Parquet, and CSV
 keep using headers + dataset metadata (`GET /v1/datasets/{name}`).
 
-### Snowflake Enterprise share
+### Loading into your own warehouse
 
-Raw Iceberg tables do not repeat licence text in every row. Query
-`eolas.EOLAS_META.ATTRIBUTIONS` instead — see [Snowflake share](snowflake.md#licence-and-attribution).
+If you load bulk files into Snowflake or Postgres, keep the `NOTICE.txt` sidecar
+with the data. The citation wording is the same as the API headers above.
+See [Licence and attribution](snowflake.md#licence-and-attribution).
 
 ### Freshness and status
 
@@ -309,7 +308,7 @@ Available regional helpers: `akl_council`, `akl_transport`, `bay_of_plenty`, `ch
 === "Python"
 
     ```python
-    df = client.statsnz("nz_cpi", start="2010-01-01")
+    df = client.oecd("nz_cpi", start="2010-01-01")
     df.plot(x="date", y="value", title="NZ CPI")   # pandas .plot — returns Axes
     ```
 
@@ -317,23 +316,23 @@ Available regional helpers: `akl_council`, `akl_transport`, `bay_of_plenty`, `ch
 
     ```r
     library(ggplot2)
-    df <- eolas_get_statsnz("nz_cpi", start = "2010-01-01")
+    df <- eolas_get_oecd("nz_cpi", start = "2010-01-01")
     ggplot(df, aes(date, value)) + geom_line() + labs(title = "NZ CPI")
     ```
 
-## 8. Browse available series
+## 8. Browse available datasets
 
 === "Python"
 
     ```python
-    client.list()              # all series
+    client.list()              # all datasets
     client.list("Stats NZ")   # Stats NZ only
     ```
 
 === "R"
 
     ```r
-    eolas_list()            # all series
+    eolas_list()            # all datasets
     eolas_list_statsnz()    # Stats NZ only
     eolas_list_oecd()       # OECD only
     eolas_list_treasury()   # NZ Treasury only
@@ -354,6 +353,8 @@ You can also browse interactively at [eolas.nz/datasets](https://eolas.nz/datase
 ---
 
 !!! tip "Rate limits"
-    Free keys allow **10 requests per month** at up to 50,000 rows per request. [Pro](https://eolas.nz/#pricing) ($49/month) is unlimited requests and unlimited rows. Enterprise adds Snowflake share + connector scaffolding + SLA.
+    New accounts start on a **14-day Pro trial**: up to **1,000 requests** and **50,000 rows per request**. A request is a successful call to `/v1/datasets/<name>/data`; metadata and previews do not count. [Pro](https://eolas.nz/pricing) (NZD $49 / month) is unlimited requests and unlimited rows, and adds bulk downloads. Team is NZD $39 per seat per month (2-seat minimum) and includes everything in Pro. Enterprise adds easy integration with Snowflake and Postgres, a written SLA, and custom datasets, from $500 a month incl. GST.
 
-    Every Free-tier response tells you where you stand: check the `X-RateLimit-Remaining` header (and `X-RateLimit-Reset`, the Unix epoch when the count rolls over) so a script never burns the quota by surprise.
+    The trial has no bulk downloads and no `/changes` feed. It ends automatically; afterwards dataset metadata stays available, and data calls stop until you subscribe.
+
+    Check the `X-RateLimit-Remaining` header (and `X-RateLimit-Reset`, the Unix epoch on that header) so a script never burns the trial quota by surprise.
