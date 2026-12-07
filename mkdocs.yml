@@ -26,7 +26,7 @@ nav:
   - Getting started: quickstart.md
   - For coding agents: AGENTS.md
   - Authentication: authentication.md
-  - Load into Snowflake: snowflake.md
+  - eolas in Snowflake: snowflake.md
   - Data sources:
     - Overview: sources/index.md
     - Stats NZ: sources/statsnz.md
@@ -120,7 +120,7 @@ plugins:
           - bulk-downloads.md: Whole-dataset files for paid plans
         Data and warehouses:
           - sources/index.md: Which agencies we cover, and the licence for each
-          - snowflake.md: Load bulk files into Snowflake
+          - snowflake.md: eolas in Snowflake — data share and bulk files
         Optional:
           - examples/index.md: Worked examples
           - troubleshooting.md: Common errors and fixes
