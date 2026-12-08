@@ -7,6 +7,8 @@ repo_name: eolas-data
 theme:
   name: material
   custom_dir: overrides
+  logo: assets/eolas-logo.svg
+  favicon: assets/favicon.svg
   palette:
     scheme: slate
     primary: blue
