@@ -1,4 +1,33 @@
-# Load bulk files into Snowflake
+# eolas in Snowflake
+
+There are two ways to get eolas into Snowflake. On Enterprise, we share our tables straight into your account as a zero-copy data share. On Pro and Team, you download bulk files and load them yourself.
+
+---
+
+## 1. Data share (Enterprise)
+
+A Snowflake data share gives your account read access to eolas tables in place. Nothing is copied, you pay no storage for it, and the tables update when our pipelines run.
+
+1. Send us your Snowflake account locator and region (email [phil@eolas.nz](mailto:phil@eolas.nz)).
+2. We add your account to the share.
+3. Create a database from it:
+
+```sql
+-- Once we've added your account to the share
+CREATE DATABASE eolas
+  FROM SHARE <provider_account>.<share_name>;
+SELECT *
+  FROM eolas.treasury.treasury_fiscal_spending
+  LIMIT 10;
+```
+
+Schemas in that database follow the eolas namespace names (`treasury`, `stats_nz`, `rbnz`, and so on). Table names match the dataset names, so the `treasury_fiscal_spending` example above is a real table. A direct share works when your Snowflake account is in the same region as ours. If you are in another region or on another cloud, say so when you write: that needs a listing rather than a direct share.
+
+dbt users can point a source straight at the `eolas` database.
+
+---
+
+## 2. Bulk files (Pro, Team, Enterprise)
 
 Easy integration with Snowflake: download the official datasets the licence allows, as Parquet, CSV.gz or GeoParquet, then load them into a Snowflake database you already run. The `COPY INTO` lines on this page are illustrative load steps, not an eolas endpoint.
 
@@ -6,9 +35,7 @@ Pro, Team and Enterprise can download those bulk files. Enterprise includes help
 
 The same files can be loaded into Postgres. For CSV.gz, a standard `COPY` is enough. That worked example is on [For enterprise](https://eolas.nz/for-enterprise) as well.
 
----
-
-## 1. Download a bulk file
+### Download a bulk file
 
 The endpoint is `GET https://api.eolas.nz/v1/bulk/{namespace}/{table}`. This example uses `treasury/treasury_fiscal_spending`, which is CC BY 4.0. Do not use an OECD table as a bulk example: those stay on the query API.
 
@@ -34,9 +61,7 @@ The endpoint is `GET https://api.eolas.nz/v1/bulk/{namespace}/{table}`. This exa
 
 You can also request `format=csv_gz` or `format=geoparquet` where the dataset supports it. Bulk downloads need a Pro, Team or Enterprise key. Trial and Free keys get `402`. If the licence does not allow redistribution, the response is `403`. See [Bulk downloads](bulk-downloads.md) and [AGENTS.md](AGENTS.md) for the plan and licence rules.
 
----
-
-## 2. Load the file into Snowflake
+### Load the file into Snowflake
 
 Put the Parquet file in a Snowflake stage you already use, then load it into a table you own. These statements are illustrative:
 
@@ -65,7 +90,9 @@ dbt users: after the load, point a source at the database you loaded into and re
 
 ## Licence and attribution
 
-OECD and some other sources stay on the query API; they cannot be bulk-downloaded. RBNZ tables that can be downloaded follow RBNZ's terms, not CC BY. Keep the NOTICE file with the data.
+OECD and some other sources stay on the query API; they cannot be bulk-downloaded, and they are not on the share. RBNZ tables that can be downloaded follow RBNZ's terms, not CC BY. Keep the NOTICE file with the data.
+
+On the share, the same per-table credits are in `eolas.eolas_meta.attributions` (`source`, `licence`, `attribution_text`, `source_url`).
 
 Bulk artifacts include a `NOTICE.txt` sidecar with the citation wording. The live API carries the same wording in response headers:
 
@@ -79,6 +106,8 @@ JSON clients can pass `?envelope=1` to receive `{"data_sources":[{...}], "data":
 ## Freshness
 
 Each bulk request can ask for the `current` snapshot (the latest allowed for your plan) or, on paid plans, a `monthly` snapshot when you need a stable file. The pipeline cadence and "data as of" for each dataset are on the [dataset pages](https://eolas.nz/datasets) and in API metadata (`refresh_cadence`, `last_refreshed_at`). The [status page](https://eolas.nz/status) shows when each pipeline last ran successfully.
+
+Shared tables are refreshed by our pipelines, so there is nothing to schedule on your side.
 
 On Enterprise we will help you schedule a refresh of the copy in your warehouse. The client method is `sync_bulk` / `eolas sync`.
 

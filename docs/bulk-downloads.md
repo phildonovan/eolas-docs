@@ -100,7 +100,7 @@ See the [Python reference](python/reference.md) and [R reference](r/reference.md
 |---|---|
 | A few hundred or thousand recent rows | `/v1/datasets/{name}/data` (filterable, JSON/CSV/Arrow/Parquet) |
 | **The full dataset as one file** | **`/v1/bulk/{ns}/{table}`** (this page) |
-| The data loaded into your own Snowflake or Postgres | Bulk files, then an illustrative `COPY INTO` or `COPY`. See [Load into Snowflake](snowflake.md) and [For enterprise](https://eolas.nz/for-enterprise) |
+| The data loaded into your own Snowflake or Postgres | Bulk files, then an illustrative `COPY INTO` or `COPY`. See [eolas in Snowflake](snowflake.md) and [For enterprise](https://eolas.nz/for-enterprise) |
 
 The live `/data` endpoint is capped on the Pro trial (50,000 rows/request). Pro, Team, and Enterprise are uncapped. For multi-million-row geospatial datasets like LINZ parcels, the bulk endpoint is the right tool — it lazy-generates the snapshot file once and serves it from CDN thereafter. The Pro trial does not include bulk downloads.
 

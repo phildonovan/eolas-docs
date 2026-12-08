@@ -321,7 +321,7 @@ while cur < end:
 full = pd.concat(chunks, ignore_index=True)
 ```
 
-For a very large table, download the bulk file (Pro, Team or Enterprise) and load it into a database you already run. See [Load into Snowflake](../snowflake.md).
+For a very large table, download the bulk file (Pro, Team or Enterprise) and load it into a database you already run. See [eolas in Snowflake](../snowflake.md).
 
 ---
 
