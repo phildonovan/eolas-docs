@@ -6,7 +6,7 @@ Human-oriented docs: [Getting started](quickstart.md).
 ## What eolas is
 
 A read-only HTTP API serving cleaned, versioned New Zealand and OECD public data
-(~1,500 datasets) as JSON, CSV, Arrow, or Parquet. One schema, one auth scheme,
+(2,200+ datasets) as JSON, CSV, Arrow, or Parquet. One schema, one auth scheme,
 one date format across every agency.
 
 - **Base URL:** `https://api.eolas.nz` — all data routes are under `/v1`
@@ -151,15 +151,21 @@ Full spec: [data conventions](https://github.com/phildonovan/eolas).
 
 ## Freshness
 
+Full definitions, including the labels on the dataset page: [Freshness](freshness.md).
+
 `info()` returns:
 
-- `last_refreshed_at` — when the data itself last changed ("data as of")
-- `refresh_cadence` — how often **eolas re-checks the source** (`daily`, `weekly`, …).
-  This is the pipeline's cadence, **not** the frequency of the series itself.
+- `last_refreshed_at` — when eolas last wrote the table (dataset page: "Last updated").
+- `data_max_date` — the newest observation date in the table (`YYYY-MM-DD`), or null
+  when the table is not a time series (dataset page: "Latest observation").
+- `refresh_cadence` — how often the **source publishes** (`monthly`, `quarterly`, …).
+  This is the agency's publish cadence. The pipeline schedule is not a field.
+- `observation_frequency` — the time grain of each observation (`quarterly` for a
+  quarterly CPI row), or null when the table is not a series.
 - `row_count_at_last_refresh`, `current_snapshot_id`
 
-Note the separate `freshness=` parameter on the **bulk** endpoint means something
-different again: which snapshot tier you're entitled to (`monthly` or `current`).
+The `freshness=` parameter on the **bulk** endpoint is separate: which stored file
+you download (`monthly` or `current`).
 
 ## Errors
 

@@ -75,6 +75,7 @@ nav:
   - CLI:
     - Reference: cli/index.md
   - Bulk downloads: bulk-downloads.md
+  - Freshness: freshness.md
   - Enterprise SLA: sla.md
   - Examples: examples/index.md
   - Troubleshooting: troubleshooting.md
@@ -107,7 +108,7 @@ plugins:
       autoclean: false
       preprocess: llmstxt_preprocess.py
       markdown_description: |
-        eolas serves cleaned, versioned New Zealand and OECD public data (1,500+ datasets) as JSON, CSV, Arrow or Parquet. The API is read-only. The base URL is https://api.eolas.nz and data routes are under /v1. The API key goes in the X-API-Key header only. Data, change feeds, bulk and /v1/me need a key. Listing, metadata, preview and health need no key. The official clients are eolas-data for Python and eolas for R. Both read the EOLAS_BASE_URL environment variable. The main website is https://eolas.nz, and it has its own summary at https://eolas.nz/llms.txt.
+        eolas serves cleaned, versioned New Zealand and OECD public data (2,200+ datasets) as JSON, CSV, Arrow or Parquet. The API is read-only. The base URL is https://api.eolas.nz and data routes are under /v1. The API key goes in the X-API-Key header only. Data, change feeds, bulk and /v1/me need a key. Listing, metadata, preview and health need no key. The official clients are eolas-data for Python and eolas for R. Both read the EOLAS_BASE_URL environment variable. The main website is https://eolas.nz, and it has its own summary at https://eolas.nz/llms.txt.
       sections:
         Start here:
           - AGENTS.md: Endpoints, query parameters, plan limits, the large-dataset guard, provenance headers and the mistakes that cost a retry. Read this first.
@@ -120,6 +121,7 @@ plugins:
           - r/reference.md: R client reference
           - cli/index.md: Command line tool
           - bulk-downloads.md: Whole-dataset files for paid plans
+          - freshness.md: Last updated, latest observation, refresh cadence, observation frequency, and the bulk freshness parameter
         Data and warehouses:
           - sources/index.md: Which agencies we cover, and the licence for each
           - snowflake.md: eolas in Snowflake — data share and bulk files

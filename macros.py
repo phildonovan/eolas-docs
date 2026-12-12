@@ -1,13 +1,14 @@
 """mkdocs-macros hook: fetch the live source list from the eolas.nz API at build time.
 
 Variables exposed to markdown templates:
-    {{ dataset_count }}  durable catalogue floor, always "1,500" (not the live total)
+    {{ dataset_count }}  durable catalogue floor, always "2,200" (not the live total)
     {{ sources }}        human-readable source list, e.g. "Stats NZ, OECD, RBNZ, ..."
     {{ source_count }}   number of distinct sources
     {{ series_count }}   alias for dataset_count, kept for back-compat with old docs
 
 The live catalogue size is not interpolated. Publishing it (or rounding it down
-to the nearest 10) produced the stale "1530+" figure. Pages should say 1,500+.
+to the nearest 10) produced the stale "1530+" figure. The floor is 2,200
+(the catalogue was 2,202 on 2026-12-12). Pages should say 2,200+.
 
 Falls back to safe defaults if the API is unreachable so docs builds never break.
 """
@@ -15,7 +16,7 @@ import requests
 
 API = "https://api.eolas.nz/v1/datasets"
 # Durable floor. Do not publish len(datasets) or a nearest-10 rounding of it.
-DATASET_COUNT = "1,500"
+DATASET_COUNT = "2,200"
 FALLBACK = {
     "dataset_count": DATASET_COUNT,
     "sources": (

@@ -162,7 +162,7 @@ If empty, the `eolas schedule add ...` command registers the schedule with the O
 
 eolas data is sourced directly from the agency's public API or published files, then loaded into our warehouse on a weekly cadence (most pipelines). If the agency has published an update since our last refresh, you'll see the older numbers until our next run.
 
-Each dataset's `last_refreshed_at` and `source_last_modified_at` (if available) are surfaced in the metadata response:
+Each dataset's `last_refreshed_at` and `source_last_modified_at` (if available) are surfaced in the metadata response. Last updated, latest observation, and refresh cadence are defined in [Freshness](freshness.md).
 
 ```python
 meta = client.info("nz_cpi")

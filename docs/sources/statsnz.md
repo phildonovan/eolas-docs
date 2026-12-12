@@ -114,7 +114,7 @@ Boundary vintages matter — see the [vintaged columns convention](https://githu
 
 Most Stats NZ pipelines run **weekly, Wednesday morning NZ time**. Stats NZ itself publishes on its own schedule — CPI is quarterly, business demography annual, population estimates quarterly. Our refresh fires once a week regardless; if the upstream hasn't changed, the data is identical to last week.
 
-You can check the freshness of any specific dataset via the metadata endpoint:
+You can check the freshness of any specific dataset via the metadata endpoint. What each field means is in [Freshness](../freshness.md).
 
 ```python
 meta = client.info("nz_population_estimates")
