@@ -2,7 +2,7 @@
 
 Download a whole dataset as a single file (Parquet, gzipped CSV, or GeoParquet) — no per-request row caps, no pagination, no client-side stitching.
 
-The endpoint is `/v1/bulk/{namespace}/{table}` on `api.eolas.nz`. It's cached behind Cloudflare, so monthly snapshots typically arrive in milliseconds after the first download warms the edge.
+The endpoint is `/v1/bulk/{namespace}/{table}` on `api.eolas.nz`. `?freshness=` chooses which stored file you get. What the dates on a dataset mean is in [Freshness](freshness.md).
 
 ---
 
@@ -102,13 +102,13 @@ See the [Python reference](python/reference.md) and [R reference](r/reference.md
 | **The full dataset as one file** | **`/v1/bulk/{ns}/{table}`** (this page) |
 | The data loaded into your own Snowflake or Postgres | Bulk files, then an illustrative `COPY INTO` or `COPY`. See [eolas in Snowflake](snowflake.md) and [For enterprise](https://eolas.nz/for-enterprise) |
 
-The live `/data` endpoint is capped on the Pro trial (50,000 rows/request). Pro, Team, and Enterprise are uncapped. For multi-million-row geospatial datasets like LINZ parcels, the bulk endpoint is the right tool — it lazy-generates the snapshot file once and serves it from CDN thereafter. The Pro trial does not include bulk downloads.
+The live `/data` endpoint is capped on the Pro trial (50,000 rows/request). Pro, Team, and Enterprise are uncapped. For multi-million-row geospatial datasets like LINZ parcels, the bulk endpoint is the right tool — it serves a file a background job has already built. The Pro trial does not include bulk downloads.
 
 ---
 
 ## Tiers
 
-The bulk path has **two axes**: licence (set per dataset, not by you) and freshness (set by your plan).
+The bulk path has **two axes**: licence (set per dataset, not by you) and which snapshot file you ask for (`?freshness=`).
 
 ### Licence axis
 
@@ -119,16 +119,18 @@ Each dataset's licence determines whether bulk is permitted at all:
 
 On the [dataset browse page](https://eolas.nz/datasets), look for the green **"Bulk download"** badge (eligible) vs the slate **"Query-only (licence)"** badge (restricted).
 
-### Freshness axis
+### What `?freshness=` means
 
-| Plan | Freshness |
-|---|---|
-| **Pro trial** | No bulk downloads. Use the live API (up to 50,000 rows per request, up to 1,000 requests). |
-| **Pro** | Fresh bulk snapshots: the **current** snapshot as Parquet, CSV, or GeoParquet. |
-| **Team** | Same as Pro. |
-| **Enterprise** | Same as Pro, plus help to load the files into a Snowflake or Postgres database you already run, and keep that copy refreshed. |
+`freshness` picks the file. It leaves the dates inside that file alone. Last updated and latest observation are defined in [Freshness](freshness.md).
 
-If a Pro trial key requests bulk, the response is **402** with a link to /pricing. If a Pro user requests `?freshness=monthly` they get the monthly snapshot (sometimes useful for reproducibility).
+| You pass | What you get | Example |
+|---|---|---|
+| `current`, or you omit the parameter | The file of the latest Iceberg snapshot eolas has built for this table. Pro, Team, and Enterprise are the plans that can download it. Omitting the parameter **302**-redirects to `?freshness=current`. If that file is not built yet and a stored file exists, the API redirects to `monthly` and sets `X-Freshness-Fallback: monthly`. | `treasury_fiscal_spending?freshness=current` is the newest built copy of that Treasury table. |
+| `monthly` | The latest file already stored for this dataset. Another download stays on that file until a newer stored file replaces it. | `treasury_fiscal_spending?freshness=monthly` keeps a script on the stored file, so a rerun sees the same bytes. |
+
+A Pro trial key cannot download either file. The response is **402**, with a link to /pricing. Use the live API instead (up to 50,000 rows per request, up to 1,000 requests).
+
+Enterprise downloads the same `current` or `monthly` file as Pro. The plan adds help to load that file into a Snowflake or Postgres database you already run, and to keep the copy refreshed.
 
 ---
 
@@ -260,7 +262,7 @@ The sidecar `<path>.eolas-meta.json` (written automatically) contains the snapsh
 
 ## What you get in the download
 
-Every bulk file is named `{namespace}__{table}@{snapshot_id}.{ext}`. The snapshot id is the Iceberg snapshot the file was generated from — files are immutable by name, so a new refresh of the source data produces a new URL (CDN cache invalidates itself).
+Each stored object is named `{namespace}__{table}@{snapshot_id}.{ext}`. The snapshot id is the Iceberg snapshot the file was generated from, so a new write gets a new object name. The URL you call stays `/v1/bulk/{namespace}/{table}?freshness=...`. The snapshot id of the file you received is the `X-Snapshot-Version` header.
 
 Each bulk download also includes:
 
@@ -273,10 +275,9 @@ The `NOTICE` file **must travel with the data** if you redistribute it — that'
 
 ## Caching, freshness, and refresh
 
-- **Monthly snapshots** are pre-generated on the 1st of each month at 14:00 UTC by a server-side cron.
-- **Current snapshots** for Pro are lazy-generated on first request and cached at S3 forever (well — for 180 days, per the bucket lifecycle policy).
-- **Cloudflare** caches monthly URLs at the edge with `Cache-Control: public, max-age=31536000, immutable`. URLs include the snapshot id, so a new refresh → new URL → automatic CDN invalidation. **No manual cache busting needed.**
-- **`X-Snapshot-Version`** response header tells you which Iceberg snapshot you got. Pin it in scripts if you need reproducibility.
+- **`current`** is the file of the live Iceberg snapshot. A background job builds it. The download does not build the file during the request. If the file is missing, the API redirects to the monthly file when one exists.
+- **`monthly`** is the latest file already stored for that dataset and format. It stays in place until a newer stored file replaces it.
+- The download URL does not include the snapshot id. The response is `Cache-Control: private, no-cache`. **`X-Snapshot-Version`** is the Iceberg snapshot you received. Pin that header when a script must stay on one snapshot.
 
 ---
 

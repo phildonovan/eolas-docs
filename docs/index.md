@@ -4,7 +4,7 @@
 
 **Python, R, and command-line clients for the eolas API.**
 
-1,500+ New Zealand economic, demographic and geospatial datasets, from Stats NZ, RBNZ, LINZ, Waka Kotahi (NZTA) and other agencies, as a data frame in two lines of code.
+{{ dataset_count }}+ New Zealand economic, demographic and geospatial datasets, from Stats NZ, RBNZ, LINZ, Waka Kotahi (NZTA) and other agencies, as a data frame in two lines of code.
 
 <div class="badge-row" markdown>
 

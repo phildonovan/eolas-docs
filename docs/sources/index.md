@@ -4,6 +4,8 @@ eolas serves data from 22+ official New Zealand and international sources. Each 
 
 This section has a per-source guide for the most-queried agencies — covering what's in the catalogue, how often we refresh, the license, and quick-start code for each.
 
+Last updated, latest observation, refresh cadence, and the bulk `?freshness=` parameter are defined in [Freshness](../freshness.md).
+
 ## NZ government statistical agencies
 
 | Source | Datasets | Refresh | Guide |

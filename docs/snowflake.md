@@ -105,7 +105,7 @@ JSON clients can pass `?envelope=1` to receive `{"data_sources":[{...}], "data":
 
 ## Freshness
 
-Each bulk request can ask for the `current` snapshot (the latest allowed for your plan) or, on paid plans, a `monthly` snapshot when you need a stable file. The pipeline cadence and "data as of" for each dataset are on the [dataset pages](https://eolas.nz/datasets) and in API metadata (`refresh_cadence`, `last_refreshed_at`). The [status page](https://eolas.nz/status) shows when each pipeline last ran successfully.
+Each bulk request can ask for the `current` snapshot (the file of the latest snapshot eolas has built) or a `monthly` snapshot when you need a stable file. On the [dataset pages](https://eolas.nz/datasets), **Last updated** is `last_refreshed_at` (when eolas last wrote the table) and **Latest observation** is `data_max_date`. `refresh_cadence` is how often the source publishes. Those fields are defined in [Freshness](freshness.md). The [status page](https://eolas.nz/status) shows when each pipeline last ran successfully.
 
 Shared tables are refreshed by our pipelines, so there is nothing to schedule on your side.
 
