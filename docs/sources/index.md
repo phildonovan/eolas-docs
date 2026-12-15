@@ -41,7 +41,7 @@ See the [Councils overview](councils.md) for the full coverage model — how clu
 | [Auckland Council](auckland-council.md) | 20 | Weekly | District Plan overlays — aircraft noise, heritage, ecology, hazards, water management |
 | [Auckland Transport](auckland-transport.md) | 10 | Weekly | Bridges, bus / ferry / train routes, cycle network, park & ride |
 | [Bay of Plenty](bay-of-plenty.md) | 46 | Weekly | BoPRC + Kawerau, Ōpōtiki, Rotorua, Tauranga, Western Bay councils |
-| [Canterbury / ECan](canterbury.md) | 85 | Weekly | ECan + Ashburton, Christchurch, Hurunui, Selwyn, Timaru, Waimakariri, Waimate councils |
+| [Canterbury / ECan](canterbury.md) | 85 | Weekly | ECan + Ashburton, Christchurch, Hurunui, Kaikōura, Mackenzie, Selwyn, Timaru, Waimakariri, Waimate councils |
 | [Co-Lab Waikato](colab-waikato.md) | 79 | Weekly | Hamilton, Hauraki, Matamata-Piako, Otorohanga, Rotorua-Lakes, South Waikato, Taupō, Waikato, Waipa, Waitomo |
 | [DOC](doc.md) | 10 | Weekly | Campsites, huts, marine reserves, tracks, walking experiences, public conservation land |
 | [Hawke's Bay](hawkes-bay.md) | 33 | Weekly | HBRC + CHBDC + Hastings councils |
