@@ -2,7 +2,7 @@
 
 New Zealand has 67 territorial authorities (TAs) — 11 city councils, 50 district councils, and 6 unitary authorities (which combine TA + regional council functions) — plus 11 regional councils on top. eolas aggregates ~600 datasets across **15 council clusters** spanning the entire country, normalising the patchwork of ArcGIS, Koordinates, and bespoke portals into a consistent schema.
 
-Coverage is ~99% of NZ population — 64 of 67 TAs are included, plus all 11 regional councils. (Three small TAs don't publish open data; we don't fabricate it.)
+Coverage is ~99% of NZ population — 63 of 67 TAs are included, plus all 11 regional councils. (Four small TAs don't publish open data; we don't fabricate it.)
 
 If you're doing planning, hazard, or infrastructure analysis where district-plan boundaries, flood hazards, mana whenua sites, or municipal assets matter — this is where to look.
 
@@ -151,7 +151,7 @@ District plans share a common vocabulary (zones, designations, overlays) but eac
 
 ## Source-specific notes
 
-- **Coverage gaps**: 3 TAs (Chatham Islands, Stewart Island, Mackenzie District) don't publish open data and aren't in eolas. The [council coverage memo](https://github.com/phildonovan/eolas/blob/main/docs/council-coverage.md) tracks exactly what's in and out.
+- **Coverage gaps**: 4 TAs (Stratford, Ruapehu, Wairoa and the Chatham Islands) don't publish open data and aren't in eolas. Each [cluster guide](#how-councils-are-clustered) lists the councils it includes.
 - **District plan version**: most clusters serve the *operative* district plan. Where a *proposed* version exists, it's served as a separate dataset (suffixed `_proposed`).
 - **Co-Lab Waikato is a consortium**: 10 councils share one Koordinates portal — that's why their cluster has 79 datasets despite covering "smaller" individual councils.
 - **Wellington Region's 76 includes Carterton, Hutt, Kāpiti, Masterton, Porirua, South Wairarapa, Upper Hutt, Wellington City + the regional council**: it's effectively the entire Wellington administrative area.
@@ -165,7 +165,6 @@ District plans share a common vocabulary (zones, designations, overlays) but eac
 
 - **Council datasets on eolas** (filter by cluster): [eolas.nz/datasets](https://eolas.nz/datasets) — use the Source filter
 - **NZ local government overview**: [www.lgnz.co.nz](https://www.lgnz.co.nz) — peak body
-- **Council coverage memo** (what we have, what's missing): [github.com/phildonovan/eolas — council-coverage.md](https://github.com/phildonovan/eolas/blob/main/docs/council-coverage.md)
 
 ## Related
 
