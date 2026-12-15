@@ -106,7 +106,7 @@ sa2_pop = client.statsnz("popes_sub_rc_sa2")
 proj = client.statsnz("poppr_sub_sa23_2023")
 ```
 
-Boundary vintages matter — see the [vintaged columns convention](https://github.com/phildonovan/eolas/blob/main/docs/data-conventions.md#13-vintaged-concepts-carry-the-year-in-the-column-name) for joining historical census data to current geographies. Don't assume a meshblock or SA code from the 2013 vintage maps cleanly to 2018 or 2023 — Stats NZ redraws boundaries each census, so use the matched vintage on both sides of a join.
+Boundary vintages matter — see the eolas vintaged columns convention for joining historical census data to current geographies. Don't assume a meshblock or SA code from the 2013 vintage maps cleanly to 2018 or 2023 — Stats NZ redraws boundaries each census, so use the matched vintage on both sides of a join.
 
 ---
 
