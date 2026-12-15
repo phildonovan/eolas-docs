@@ -1,6 +1,6 @@
 # ECan / Canterbury Councils data via eolas
 
-The Canterbury region covers ~670,000 people across [Environment Canterbury](https://www.ecan.govt.nz) (ECan, the regional council) and seven territorial authorities — Ashburton, Christchurch, Hurunui, Selwyn, Timaru, Waimakariri, and Waimate. eolas serves **85 datasets** spanning the region, with particularly comprehensive earthquake + flood hazard data reflecting Canterbury's recent seismic history.
+The Canterbury region covers ~670,000 people across [Environment Canterbury](https://www.ecan.govt.nz) (ECan, the regional council) and nine territorial authorities — Ashburton, Christchurch, Hurunui, Kaikōura, Mackenzie, Selwyn, Timaru, Waimakariri, and Waimate. eolas serves **85 datasets** spanning the region, with particularly comprehensive earthquake + flood hazard data reflecting Canterbury's recent seismic history.
 
 If you're doing Canterbury planning, hazard, water-allocation, or post-quake property analysis — this is the source.
 

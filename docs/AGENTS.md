@@ -147,7 +147,7 @@ The same fields are on `info()` as `attribution_text`, `licence`, `source_url`.
 - **Percentages** are proportions (`0.05`), not percents (`5`).
 - **Booleans** are real booleans, never `"Y"`/`"N"`.
 
-Full spec: [data conventions](https://github.com/phildonovan/eolas).
+Full spec: the eolas data conventions.
 
 ## Freshness
 

@@ -20,7 +20,7 @@ We group councils into **15 regional clusters** for two reasons:
 | [Auckland Council](auckland-council.md) | 20 | 1.7M | District Plan overlays |
 | [Auckland Transport](auckland-transport.md) | 10 | 1.7M | Bus/ferry/train + cycle |
 | [Wellington Region Councils](wellington.md) | 76 | 540k | GWRC + 8 TAs |
-| [ECan / Canterbury](canterbury.md) | 85 | 670k | ECan + 7 TAs (incl. Christchurch) |
+| [ECan / Canterbury](canterbury.md) | 85 | 670k | ECan + 9 TAs (incl. Christchurch) |
 | [Co-Lab Waikato](colab-waikato.md) | 79 | 530k | 10-council consortium |
 | [Bay of Plenty](bay-of-plenty.md) | 46 | 350k | BoPRC + 5 TAs |
 | [Otago Councils](otago.md) | 41 | 250k | ORC + 5 TAs (incl. Queenstown) |
@@ -156,7 +156,7 @@ District plans share a common vocabulary (zones, designations, overlays) but eac
 - **Co-Lab Waikato is a consortium**: 10 councils share one Koordinates portal — that's why their cluster has 79 datasets despite covering "smaller" individual councils.
 - **Wellington Region's 76 includes Carterton, Hutt, Kāpiti, Masterton, Porirua, South Wairarapa, Upper Hutt, Wellington City + the regional council**: it's effectively the entire Wellington administrative area.
 - **Northland Councils' 28 includes Far North + Kaipara + Whangārei + NRC**: which covers the entire Northland region.
-- **ECan / Canterbury's 85 includes Ashburton, Christchurch, Hurunui, Selwyn, Timaru, Waimakariri, Waimate + ECan**: the Canterbury Regional Council area minus the small Mackenzie District.
+- **ECan / Canterbury's 85 includes Ashburton, Christchurch, Hurunui, Kaikōura, Mackenzie, Selwyn, Timaru, Waimakariri, Waimate + ECan**: the whole Canterbury Regional Council area.
 - **Hazard scenarios are modelled, not measured**: a "100-year flood" layer is a probability-based hazard envelope, not a flood map of an actual event. For historical events, check `*_historic_flood_extents` or news archives.
 
 ---
